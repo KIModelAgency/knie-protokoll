@@ -1,6 +1,6 @@
 // Knie-Protokoll: hält die App offline verfügbar.
 // Bei jeder Änderung an index.html die Versionsnummer erhöhen, damit Handys die neue Version laden.
-const CACHE = 'knie-v4';
+const CACHE = 'knie-v5';
 const PREFIX = 'knie-';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
