@@ -421,6 +421,11 @@ dialog .sect{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
         <div><label for="m-r">Wdh. je Satz</label><input type="number" id="m-r" inputmode="numeric" min="1" value="12"></div>
         <div><label for="m-w">Gewicht (kg)</label><input type="number" id="m-w" inputmode="decimal" min="0" step="0.5" value="10"></div>
       </div>
+      <details id="m-quick" style="margin-bottom:12px"><summary class="small" style="font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center">Schnelleingabe als Text</summary>
+        <textarea id="m-quicktxt" placeholder="65 10x&#10;100 10x 9x 9x 10x 8x&#10;90 12x zieht"></textarea>
+        <p class="small" style="margin:6px 0 8px">Eine Zeile pro Gewicht, dahinter die Wiederholungen. Ein Datum wie 11.12. wird übernommen, leichte Sätze am Anfang zählen als Aufwärmen, „zieht“ oder „schmerzt“ als Kniegefühl, übriger Text landet in der Notiz.</p>
+        <button type="button" class="btn alt" id="m-parse" style="min-height:44px">In Sätze übernehmen</button><button type="button" class="btn alt" id="m-copylast" style="min-height:44px;margin-left:8px">Wie letztes Training</button>
+      </details>
       <div id="m-setsed" hidden style="margin-bottom:14px"><span class="lbl">Sätze</span><div id="m-setlist" class="setlist"></div><button type="button" class="btn alt" id="m-addset" style="min-height:44px;margin-top:8px">+ Satz</button></div>
       <div style="margin-bottom:12px"><span class="lbl" id="l-mpain">Schmerz (0–10, optional: erneut tippen = nicht erfasst)</span><div class="pain" id="m-pain" role="group" aria-labelledby="l-mpain"></div></div>
       <div style="margin-bottom:14px"><label for="m-notiz">Notiz</label><textarea id="m-notiz"></textarea></div>
@@ -808,6 +813,35 @@ $('#m-setlist').addEventListener('input',e=>{const row=e.target.closest('[data-i
   if(f==='w')v.w=clamp(num(e.target.value),0,500);if(f==='r')v.r=clamp(Math.round(num(e.target.value)),1,500);if(f==='f'){if(e.target.value==='')delete v.f;else v.f=+e.target.value}});
 $('#m-setlist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b||editSets.length<2)return;editSets.splice(+b.dataset.rm,1);renderSetEditor()});
 $('#m-addset').addEventListener('click',()=>{const l=editSets[editSets.length-1]||{w:ws.w,r:12};editSets.push({w:l.w,r:l.r});renderSetEditor()});
+/* quick text entry, e.g. "100 10x 9x 9x" per line */
+function parseQuick(txt){
+  const sets=[],notes=[];let date=null;
+  for(const line of String(txt).split(/\n/)){
+    let t=line.trim();if(!t)continue;
+    const dm=t.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})?/);
+    if(dm){const n=new Date(),y=dm[3]?+dm[3]:n.getFullYear(),d=new Date(y,dm[2]-1,dm[1]);if(!dm[3]&&d>n)d.setFullYear(y-1);date=iso(d);t=t.replace(dm[0],' ')}
+    const warm=/aufw/i.test(t),f=/schmerz/i.test(t)?2:/zieh/i.test(t)?1:/\bgut\b/i.test(t)?0:undefined;
+    const toks=t.replace(/kg/gi,' kg ').split(/\s+/).filter(Boolean);let w=null,pend=null;const rest=[],start=sets.length;
+    for(const k of toks){let m;
+      if(k.toLowerCase()==='kg')continue;
+      if(m=k.match(/^(\d+)[x×](\d+(?:[.,]\d+)?)$/i)){sets.push({w:num(m[2]),r:+m[1]});continue}
+      if(m=k.match(/^(\d+)[x×]$/i)){if(w!==null)sets.push({w,r:+m[1]});else pend=+m[1];continue}
+      if(/^\d+(?:[.,]\d+)?$/.test(k)){const n=num(k);if(pend!==null){sets.push({w:n,r:pend});w=n;pend=null}else if(w===null)w=n;else sets.push({w,r:n});continue}
+      rest.push(k)}
+    for(let i=start;i<sets.length;i++){if(warm)sets[i].wu=true;if(f!==undefined&&i===sets.length-1&&!warm)sets[i].f=f}
+    const r=rest.join(' ').replace(/^(training|beinstrecker|aufwärmen|aufw\.?)\s*/i,'').trim();
+    if(r&&!/^(training|beinstrecker|aufwärmen|aufw\.?|gut)$/i.test(r))notes.push(r);
+  }
+  const mx=Math.max(0,...sets.map(x=>x.w));sets.forEach((x,i)=>{if(i===0&&x.w<mx*.75)x.wu=true});
+  return {sets:sets.filter(x=>x.w>=0&&x.r>0),notes,date};
+}
+$('#m-parse').addEventListener('click',()=>{
+  const r=parseQuick($('#m-quicktxt').value);if(!r.sets.length){toast('Keine Sätze erkannt');return}
+  editSets=r.sets;simpleFields(false);renderSetEditor();if(r.date)$('#m-datum').value=r.date;
+  if(r.notes.length)$('#m-notiz').value=[$('#m-notiz').value.trim(),...r.notes].filter(Boolean).join('\n');
+  $('#m-quicktxt').value='';$('#m-quick').open=false;toast(r.sets.length+' Sätze übernommen. Bitte prüfen und speichern.')});
+$('#m-copylast').addEventListener('click',()=>{const l=lastFor(($('#m-ex').value.trim()||ws.ex))||[...items].sort(byDate).pop();if(!l){toast('Noch kein Training vorhanden');return}
+  editSets=setsOf(l).map(v=>{const o={w:v.w,r:v.r};if(v.wu)o.wu=true;return o});simpleFields(false);renderSetEditor();$('#m-quick').open=false;toast('Sätze vom '+fmtShort(parse(l.datum))+' übernommen')});
 function resetManual(){editId=null;editSets=null;simpleFields(true);$('#mtitle').textContent='Einheit nachtragen';$('#m-datum').value=today();$('#m-ex').value=ws.ex;$('#m-seite').value='beide';$('#m-s').value=3;$('#m-r').value=12;$('#m-w').value=ws.w;$('#m-notiz').value='';setMPain(null)}
 function editItem(it){
   editId=it.id;$('#mtitle').textContent='Einheit bearbeiten';$('#manual').open=true;
