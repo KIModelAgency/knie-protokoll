@@ -180,6 +180,16 @@ textarea{min-height:70px;resize:vertical}
 .pain button[data-p="0"][aria-pressed=true],.pain button[data-p="1"][aria-pressed=true],.pain button[data-p="2"][aria-pressed=true]{background:var(--em)!important;color:var(--dk)!important}
 .pain button[data-p="3"][aria-pressed=true],.pain button[data-p="4"][aria-pressed=true],.pain button[data-p="5"][aria-pressed=true]{background:var(--pink)!important;color:var(--pinkd)!important}
 .painhint{display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:4px}
+.gef{display:grid;gap:8px}
+.gef button{display:flex;gap:12px;align-items:center;text-align:left;min-height:72px;padding:10px 14px;border:0;border-radius:18px;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
+.live .gef button{background:var(--dk3);box-shadow:none;color:#fff}
+.gef button i{flex:none;width:18px;height:18px;border-radius:50%;background:var(--em)}
+.gef button[data-g="1"] i{background:var(--pink)}.gef button[data-g="2"] i{background:var(--warn)}
+.gef button b{display:block;font-size:18px}.gef button small{display:block;font-size:13px;opacity:.8;line-height:1.35}
+.gef button[aria-pressed=true]{background:var(--em);color:var(--dk);box-shadow:none}
+.gef button[data-g="1"][aria-pressed=true]{background:var(--pink);color:var(--pinkd)}
+.gef button[data-g="2"][aria-pressed=true]{background:var(--warn);color:#fff}
+.gef button[aria-pressed=true] i{background:currentColor}
 .live textarea{background:var(--dk);border-color:var(--dk3);color:#fff}
 .live .lbl,.live label{color:#dcebe3}
 .after{background:linear-gradient(135deg,#00b874,#00895a);color:#fff;border-radius:22px;padding:16px;display:grid;gap:12px}
@@ -348,11 +358,15 @@ dialog .sect{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
     <button type="button" class="btn wide" id="tofinish" hidden>Training abschließen</button>
 
     <div class="finish" id="finish" hidden>
-      <div><span class="lbl" id="l-pain">Wie war das Knie bei dieser Einheit? (0 = kein Schmerz, 10 = stärkster)</span>
-        <div class="pain" id="pain" role="group" aria-labelledby="l-pain"></div>
-        <div class="painhint"><span>kein Schmerz</span><span>stärkster</span></div></div>
+      <div><span class="lbl" id="l-gef">Wie war das Knie bei diesem Training?</span>
+        <div class="gef" id="gef" role="group" aria-labelledby="l-gef">
+          <button type="button" data-g="0" aria-pressed="false"><i></i><span><b>Gut</b><small>Keine Beschwerden, das Knie fühlte sich stabil an.</small></span></button>
+          <button type="button" data-g="1" aria-pressed="false"><i></i><span><b>Zieht</b><small>Leichtes Ziehen oder Spannen, das Training ging trotzdem gut.</small></span></button>
+          <button type="button" data-g="2" aria-pressed="false"><i></i><span><b>Schmerzt</b><small>Deutliche Schmerzen während oder nach dem Training.</small></span></button>
+        </div></div>
       <div><label for="notiz">Notiz (optional)</label><textarea id="notiz" placeholder="z. B. letzter Satz schwer, Knie stabil"></textarea></div>
-      <div class="actions"><button type="button" class="btn em" id="savews" style="flex:1">Einheit speichern</button><button type="button" class="linkbtn" id="backlog">Weiter trainieren</button></div>
+      <button type="button" class="btn em wide" id="savews" style="min-height:64px;font-size:19px">Training abschließen</button>
+      <button type="button" class="linkbtn" id="backlog" style="justify-self:center">Zurück, weiter trainieren</button>
     </div>
   </div>
 </div>
@@ -374,7 +388,7 @@ dialog .sect{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
       <svg class="ch" id="chW" height="150" role="img" aria-label="Verlauf Gewicht"></svg>
       <p class="small" style="margin-top:14px">Kniegefühl der Arbeitssätze je Trainingstag <span class="lgd"><i class="g"></i>gut <i class="z"></i>zieht <i class="s"></i>schmerzt</span></p>
       <svg class="ch" id="chF" height="64" role="img" aria-label="Kniegefühl je Trainingstag"></svg>
-      <p class="small" style="margin-top:18px">Schmerzempfinden je Trainingstag (0–10)</p>
+      <p class="small" style="margin-top:18px" id="chPl">Schmerzempfinden je Trainingstag (0–10, ältere Einträge)</p>
       <svg class="ch" id="chP" height="110" role="img" aria-label="Verlauf Schmerz"></svg>
     </div>
     <div class="box">
@@ -433,7 +447,11 @@ dialog .sect{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
         <button type="button" class="btn alt" id="m-parse" style="min-height:44px">In Sätze übernehmen</button><button type="button" class="btn alt" id="m-copylast" style="min-height:44px;margin-left:8px">Wie letztes Training</button>
       </details>
       <div id="m-setsed" hidden style="margin-bottom:14px"><span class="lbl">Sätze</span><div id="m-setlist" class="setlist"></div><button type="button" class="btn alt" id="m-addset" style="min-height:44px;margin-top:8px">+ Satz</button></div>
-      <div style="margin-bottom:12px"><span class="lbl" id="l-mpain">Schmerz (0–10, optional: erneut tippen = nicht erfasst)</span><div class="pain" id="m-pain" role="group" aria-labelledby="l-mpain"></div></div>
+      <div style="margin-bottom:12px"><span class="lbl" id="l-mgef">Wie war das Knie? (optional, erneut tippen = nicht erfasst)</span><div class="gef" id="m-gef" role="group" aria-labelledby="l-mgef">
+          <button type="button" data-g="0" aria-pressed="false"><i></i><span><b>Gut</b><small>Keine Beschwerden, das Knie fühlte sich stabil an.</small></span></button>
+          <button type="button" data-g="1" aria-pressed="false"><i></i><span><b>Zieht</b><small>Leichtes Ziehen oder Spannen, das Training ging trotzdem gut.</small></span></button>
+          <button type="button" data-g="2" aria-pressed="false"><i></i><span><b>Schmerzt</b><small>Deutliche Schmerzen während oder nach dem Training.</small></span></button>
+        </div><p class="small" id="m-oldpain" hidden style="margin:6px 0 0"></p></div>
       <div style="margin-bottom:14px"><label for="m-notiz">Notiz</label><textarea id="m-notiz"></textarea></div>
       <div class="actions"><button class="btn em" type="submit" id="m-save">Speichern</button><button class="btn alt" type="button" id="m-cancel">Abbrechen</button></div>
     </form>
@@ -513,6 +531,9 @@ const volOf=x=>workOf(x).reduce((t,s)=>t+s.w*s.r,0);
 const maxW=x=>Math.max(0,...workOf(x).map(s=>s.w));
 const repsOf=x=>setsOf(x).reduce((t,s)=>t+s.r,0);
 const hasP=x=>typeof x.schmerz==='number',ps=x=>hasP(x)?x.schmerz:'–';
+/* knee feeling of the whole session (gut/zieht/schmerzt); older entries may carry a 0–10 pain value instead */
+const hasG=x=>x.gefuehl===0||x.gefuehl===1||x.gefuehl===2;
+const kneeText=x=>hasG(x)?'Knie '+FEEL[x.gefuehl]:hasP(x)?'Schmerz '+x.schmerz+'/10':'Knie nicht erfasst';
 const byDate=(a,b)=>a.datum<b.datum?-1:a.datum>b.datum?1:(a.erstellt||0)-(b.erstellt||0);
 function setsText(x){
   const wu=setsOf(x).filter(v=>v.wu);
@@ -542,6 +563,7 @@ function cleanItem(x){
     erstellt:nOr(x.erstellt,0),geaendert:nOr(x.geaendert,0)};
   if(Array.isArray(x.sets)){const s=x.sets.map(cleanSet).filter(Boolean).slice(0,50);if(s.length)it.sets=s}
   const dn=fOr(x.danach);if(dn!==undefined)it.danach=dn;
+  const gf=fOr(x.gefuehl);if(gf!==undefined)it.gefuehl=gf;
   return it;
 }
 const cleanItems=a=>Array.isArray(a)?a.map(cleanItem).filter(Boolean):[];
@@ -631,13 +653,13 @@ function saveDraft(){try{if(ws.sets.length||ws.stage==='reps')localStorage.setIt
 function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&Array.isArray(d.sets)&&(d.sets.length||d.stage==='reps')){
   const sets=d.sets.map(cleanSet).filter(Boolean);if(!sets.length&&d.stage!=='reps')return false;
   ws={...ws,ex:String(d.ex||ws.ex).slice(0,60),seite:['beide','links','rechts'].includes(d.seite)?d.seite:'beide',w:clamp(nOr(d.w,ws.w),0,500),r:clamp(Math.round(nOr(d.r,ws.r)),1,100),
-    sets,pain:typeof d.pain==='number'?clamp(d.pain,0,10):null,start:nOr(d.start,null),phase:d.phase==='finish'?'finish':'log',wu:d.wu!==false,day:isDay(d.day)?d.day:today(),stage:d.stage==='reps'?'reps':'weight',setStart:nOr(d.setStart,null)};
+    sets,gef:fOr(d.gef)??null,start:nOr(d.start,null),phase:d.phase==='finish'?'finish':'log',wu:d.wu!==false,day:isDay(d.day)?d.day:today(),stage:d.stage==='reps'?'reps':'weight',setStart:nOr(d.setStart,null)};
   $('#notiz').value=String(d.notiz||'').slice(0,1000);
   if(d.restEnd>Date.now()&&ws.phase==='log'){startRest(Math.round(nOr(d.restTotal,90)));restEnd=d.restEnd;tickRest()}
   return true}}catch(e){}return false}
 /* end of a session for the duration: the last set plus a little, never the moment an old draft is saved days later */
 function sessionEnd(){const t=ws.sets.map(s=>s.t||0).filter(Boolean),last=t.length?Math.max(...t):Date.now();return Math.min(Date.now(),last+15*60000)}
-function discardDraft(){ws={...ws,sets:[],pain:null,start:null,day:null,phase:'log',wu:prefs.warmup!==false,saved:null};$('#notiz').value='';stopRest();releaseAwake();saveDraft();prefill();renderLive()}
+function discardDraft(){ws={...ws,sets:[],pain:null,gef:null,start:null,day:null,phase:'log',wu:prefs.warmup!==false,saved:null};$('#notiz').value='';stopRest();releaseAwake();saveDraft();prefill();renderLive()}
 function lastFor(ex){return items.filter(x=>x.uebung===ex).sort(byDate).pop()}
 function lastSets(){const l=lastFor(ws.ex)||[...items].sort(byDate).pop();if(!l)return null;const ss=setsOf(l);return {l,wu:ss.find(v=>v.wu),w1:ss.find(v=>!v.wu)||ss[0]}}
 function prefill(){
@@ -686,13 +708,13 @@ function renderLive(){
   renderMorning();
   $('#seite').hidden=busy;$('#ref').hidden=busy;$('#live').classList.toggle('active',busy);
   const l=lastFor(ws.ex);
-  $('#ref').textContent=l?`Letztes Mal (${fmtShort(parse(l.datum))}): ${setsText(l)}${hasP(l)?' · Schmerz '+l.schmerz+'/10':''}`:'Erste Einheit dieser Übung';
+  $('#ref').textContent=l?`Letztes Mal (${fmtShort(parse(l.datum))}): ${setsText(l)}${hasG(l)||hasP(l)?' · '+kneeText(l):''}`:'Erste Einheit dieser Übung';
   $('#sets').innerHTML=ws.sets.map((s,i)=>`<span class="${s.f!==undefined?'f'+s.f:''} ${ws.popLast&&i===n-1?'new':''}"><small>${s.wu?'Aufw.':(ws.sets.slice(0,i+1).filter(v=>!v.wu).length)+'.'}</small> ${s.r} Wdh. · ${de(s.w)} kg</span>`).join('');
   $('#setsrow').hidden=!n;ws.popLast=false;
   const fin=ws.phase==='finish';
   $('#logpane').hidden=fin;$('#finish').hidden=!fin;$('#tofinish').hidden=fin||!n;
-  $$('#pain button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===ws.pain)));
-  $('#savews').disabled=ws.pain===null;$('#savews').textContent=ws.pain===null?'Schmerzwert wählen':'Einheit speichern';
+  $$('#gef button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===ws.gef)));
+  $('#savews').disabled=!hasG({gefuehl:ws.gef});$('#savews').textContent=hasG({gefuehl:ws.gef})?'Training abschließen':'Bitte oben auswählen';
 }
 $('#live').addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;
@@ -727,7 +749,7 @@ $('#go').addEventListener('click',()=>{
   try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
   ws.setStart=null;nextPrefill();
   const n=ws.sets.filter(v=>!v.wu).length,T=prefs.target||0;
-  if(T&&n===T){ws.phase='finish';stopRest();toast(`Alle ${T} Sätze geschafft. Jetzt noch den Schmerzwert.`)}
+  if(T&&n===T){ws.phase='finish';stopRest();toast(`Alle ${T} Sätze geschafft. Wie war das Knie?`)}
   else{if(prefs.rest>0)startRest(prefs.rest);const ls=ws.sets[ws.sets.length-1];toast(`${isWarm?'Aufwärmsatz':'Satz '+n}: ${ls.r} × ${de(ls.w)} kg`,{label:'Rückgängig',fn:()=>$('#undoset').click()})}
   renderLive();saveDraft();
   if(ws.phase==='finish')showFinish();
@@ -739,16 +761,16 @@ $('#nextex').addEventListener('click',()=>{ws.saved=null;renderLive();$('#exbtn'
 $('#donetoday').addEventListener('click',()=>{ws.saved=null;renderLive();location.hash='auswertung'});
 $('#tofinish').addEventListener('click',()=>{ws.phase='finish';stopRest();renderLive();saveDraft();showFinish()});
 $('#backlog').addEventListener('click',()=>{ws.phase='log';renderLive();saveDraft()});
-$('#pain').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ws.pain=+b.dataset.p;renderLive();saveDraft()}});
+$('#gef').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ws.gef=+b.dataset.g;renderLive();saveDraft();requestAnimationFrame(()=>$('#savews').scrollIntoView({behavior:'smooth',block:'center'}))}});
 $('#notiz').addEventListener('input',saveDraft);
 let saving=false;
 $('#savews').addEventListener('click',async()=>{
-  if(ws.pain===null||!ws.sets.length||saving)return;
+  if(!hasG({gefuehl:ws.gef})||!ws.sets.length||saving)return;
   const s=ws.sets.map(x=>{const o={w:x.w,r:x.r};if(x.f!==undefined)o.f=x.f;if(x.wu)o.wu=true;return o});const sw=s.filter(x=>!x.wu).length?s.filter(x=>!x.wu):s;
   const prevBest=Math.max(0,...items.filter(x=>x.uebung===ws.ex).map(maxW));
   const it={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),datum:ws.day||today(),uebung:ws.ex,seite:ws.seite,
     sets:s,saetze:sw.length,wdh:Math.round(sw.reduce((t,x)=>t+x.r,0)/sw.length),gewicht:Math.max(...sw.map(x=>x.w)),
-    schmerz:ws.pain,notiz:$('#notiz').value.trim().slice(0,1000),dauerMin:ws.start?clamp(Math.round((sessionEnd()-ws.start)/60000),1,600):null,
+    schmerz:null,gefuehl:ws.gef,notiz:$('#notiz').value.trim().slice(0,1000),dauerMin:ws.start?clamp(Math.round((sessionEnd()-ws.start)/60000),1,600):null,
     erstellt:Date.now(),geaendert:Date.now()};
   const isPR=prevBest>0&&it.gewicht>prevBest;
   const prev=lastFor(ws.ex);
@@ -757,7 +779,7 @@ $('#savews').addEventListener('click',async()=>{
   saving=true;$('#savews').disabled=true;$('#savews').textContent='Speichere …';
   const ok=await putItem(it,{quiet:true});saving=false;
   if(!ok){renderLive();setSync('Nicht gespeichert','#ff4d6d');toast('Speichern fehlgeschlagen. Dein Training bleibt erhalten, bitte erneut tippen.');return}
-  ws={...ws,sets:[],pain:null,start:null,day:null,phase:'log',wu:prefs.warmup!==false,saved:`${ws.ex} gespeichert`,sum,pr:isPR};$('#notiz').value='';saveDraft();releaseAwake();
+  ws={...ws,sets:[],pain:null,gef:null,start:null,day:null,phase:'log',wu:prefs.warmup!==false,saved:`${ws.ex} gespeichert`,sum,pr:isPR};$('#notiz').value='';saveDraft();releaseAwake();
   prefill();renderLive();
   toast(isPR?`Gespeichert. Neuer Bestwert: ${de(it.gewicht)} kg`:'Einheit gespeichert');
 });
@@ -821,10 +843,8 @@ $('#calbtn').addEventListener('click',()=>{
 $('#today').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
 
 /* ---------- manual entry / edit ---------- */
-$('#m-pain').innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-p="${i}" aria-pressed="false">${i}</button>`).join('');
-$('#pain').innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-p="${i}" aria-pressed="false">${i}</button>`).join('');
-function setMPain(p){mPain=typeof p==='number'?p:null;$$('#m-pain button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===mPain)))}
-$('#m-pain').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMPain(+b.dataset.p===mPain?null:+b.dataset.p)});
+function setMPain(g){mPain=hasG({gefuehl:g})?g:null;$$('#m-gef button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===mPain)))}
+$('#m-gef').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMPain(+b.dataset.g===mPain?null:+b.dataset.g)});
 /* single sets of an entry can be edited one by one, so knee feeling and warm-up marks are kept */
 function simpleFields(show){['#m-s','#m-r','#m-w'].forEach(id=>$(id).closest('div').hidden=!show);$('#m-setsed').hidden=show}
 function renderSetEditor(){
@@ -867,11 +887,12 @@ $('#m-parse').addEventListener('click',()=>{
   $('#m-quicktxt').value='';$('#m-quick').open=false;toast(r.sets.length+' Sätze übernommen. Bitte prüfen und speichern.')});
 $('#m-copylast').addEventListener('click',()=>{const l=lastFor(($('#m-ex').value.trim()||ws.ex))||[...items].sort(byDate).pop();if(!l){toast('Noch kein Training vorhanden');return}
   editSets=setsOf(l).map(v=>{const o={w:v.w,r:v.r};if(v.wu)o.wu=true;return o});simpleFields(false);renderSetEditor();$('#m-quick').open=false;toast('Sätze vom '+fmtShort(parse(l.datum))+' übernommen')});
-function resetManual(){editId=null;editSets=null;simpleFields(true);$('#mtitle').textContent='Einheit nachtragen';$('#m-datum').value=today();$('#m-ex').value=ws.ex;$('#m-seite').value='beide';$('#m-s').value=3;$('#m-r').value=12;$('#m-w').value=ws.w;$('#m-notiz').value='';setMPain(null)}
+function resetManual(){editId=null;editSets=null;simpleFields(true);$('#mtitle').textContent='Einheit nachtragen';$('#m-datum').value=today();$('#m-ex').value=ws.ex;$('#m-seite').value='beide';$('#m-s').value=3;$('#m-r').value=12;$('#m-w').value=ws.w;$('#m-notiz').value='';setMPain(null);$('#m-oldpain').hidden=true}
 function editItem(it){
   editId=it.id;$('#mtitle').textContent='Einheit bearbeiten';$('#manual').open=true;
   $('#m-datum').value=it.datum;$('#m-ex').value=it.uebung;$('#m-seite').value=it.seite||'beide';
-  $('#m-s').value=it.saetze;$('#m-r').value=it.wdh;$('#m-w').value=it.gewicht;$('#m-notiz').value=it.notiz||'';setMPain(it.schmerz);
+  $('#m-s').value=it.saetze;$('#m-r').value=it.wdh;$('#m-w').value=it.gewicht;$('#m-notiz').value=it.notiz||'';setMPain(it.gefuehl);
+  $('#m-oldpain').hidden=!hasP(it);if(hasP(it))$('#m-oldpain').textContent=`Früher erfasster Schmerzwert: ${it.schmerz}/10 (bleibt gespeichert)`;
   editSets=it.sets&&it.sets.length?it.sets.map(v=>({...v})):null;simpleFields(!editSets);if(editSets)renderSetEditor();
   $('#manual').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -882,7 +903,7 @@ $('#mf').addEventListener('submit',async e=>{
   let S=Math.max(1,Math.round(num($('#m-s').value))),R=Math.max(1,Math.round(num($('#m-r').value))),W=Math.max(0,num($('#m-w').value));
   const it={...(old||{}),id:old?old.id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
     datum:isDay($('#m-datum').value)?$('#m-datum').value:today(),uebung:($('#m-ex').value.trim()||'Beinstrecker').slice(0,60),seite:$('#m-seite').value,
-    schmerz:mPain,notiz:$('#m-notiz').value.trim().slice(0,1000),erstellt:old?old.erstellt:Date.now(),geaendert:Date.now()};
+    schmerz:old&&hasP(old)?old.schmerz:null,gefuehl:mPain,notiz:$('#m-notiz').value.trim().slice(0,1000),erstellt:old?old.erstellt:Date.now(),geaendert:Date.now()};
   if(editSets&&editSets.length){
     it.sets=editSets.map(cleanSet).filter(Boolean);const sw=it.sets.filter(x=>!x.wu).length?it.sets.filter(x=>!x.wu):it.sets;
     S=sw.length;R=Math.round(sw.reduce((t,x)=>t+x.r,0)/sw.length);W=Math.max(...sw.map(x=>x.w));
@@ -986,7 +1007,9 @@ function renderAnalysis(){
     $('#fhead').textContent=head;
     figs.push({b:de(maxW(lastI))+' kg',s:'aktuelles Gewicht',i:prevI?sgn(maxW(lastI)-maxW(prevI))+' kg zum letzten Mal':''});
     figs.push({b:de(Math.round(volOf(lastI)))+' kg',s:'Volumen letzte Einheit',i:prevI?sgn(Math.round(volOf(lastI)-volOf(prevI)))+' kg zum letzten Mal':''});
-    figs.push({b:pr!==null?de(Math.round(pr*10)/10):'–',s:'Ø Schmerz letzte 14 Tage',i:pr!==null&&pe!==null&&its.length>3?'Start: Ø '+de(Math.round(pe*10)/10):''});
+    const g14=its.filter(x=>x.datum>=iso(addDays(new Date(),-14))&&hasG(x)).map(x=>x.gefuehl);
+    if(g14.length)figs.push({b:g14.filter(v=>v===0).length+' von '+g14.length,s:'Trainings mit Knie gut (14 Tage)',i:[1,2].map(i=>g14.filter(v=>v===i).length?g14.filter(v=>v===i).length+'× '+FEEL[i]:'').filter(Boolean).join(', ')});
+    else figs.push({b:pr!==null?de(Math.round(pr*10)/10):'–',s:'Ø Schmerz letzte 14 Tage',i:pr!==null&&pe!==null&&its.length>3?'Start: Ø '+de(Math.round(pe*10)/10):''});
     figs.push({b:its.length,s:'Einheiten dieser Übung',i:'seit '+fmtShort(parse(first.datum))});
     $('#figs').innerHTML=figs.map(f=>`<div class="fig"><b>${esc(f.b)}</b><span>${esc(f.s)}</span>${f.i?`<br><i class="${String(f.i).startsWith('−')?'down':''}">${esc(f.i)}</i>`:''}</div>`).join('');
   }
@@ -994,7 +1017,8 @@ function renderAnalysis(){
   const byDay={};its.forEach(x=>{const d=byDay[x.datum]||(byDay[x.datum]={w:0,p:null});d.w=Math.max(d.w,maxW(x));if(hasP(x))d.p=Math.max(d.p??0,x.schmerz)});
   const ds=Object.keys(byDay).sort();
   line($('#chW'),ds.map(d=>({x:parse(d),y:byDay[d].w})),{color:'var(--em)',unit:' kg'});
-  feelChart($('#chF'),ds.map(d=>{const fs=its.filter(x=>x.datum===d).flatMap(x=>workOf(x).map(s=>s.f).filter(f=>f!==undefined));return {x:parse(d),c:[0,1,2].map(i=>fs.filter(f=>f===i).length),dn:its.find(x=>x.datum===d&&x.danach!==undefined)?.danach}}));
+  feelChart($('#chF'),ds.map(d=>{const fs=its.filter(x=>x.datum===d).flatMap(x=>workOf(x).map(s=>s.f).filter(f=>f!==undefined));const gs=fs.length?[]:its.filter(x=>x.datum===d&&hasG(x)).map(x=>x.gefuehl);return {x:parse(d),c:[0,1,2].map(i=>fs.filter(f=>f===i).length+gs.filter(f=>f===i).length),dn:its.find(x=>x.datum===d&&x.danach!==undefined)?.danach}}));
+  const anyP=ds.some(d=>byDay[d].p!==null);$('#chP').hidden=!anyP;$('#chPl').hidden=!anyP;
   line($('#chP'),ds.filter(d=>byDay[d].p!==null).map(d=>({x:parse(d),y:byDay[d].p})),{color:'#e0245e',unit:'',max:10});
   const wv=weekCounts(12,its);
   const wv0=wv.findIndex(x=>x.vol>0);
@@ -1049,11 +1073,11 @@ function renderList(){
   if(!s.length){$('#list').innerHTML='<div class="empty">Noch keine Einheiten. Starte unter „Training“ oder trag eine Einheit nach.</div>';return}
   const best={};[...items].sort(byDate).forEach(x=>{const m=maxW(x);if(m>(best[x.uebung]?.w||0))best[x.uebung]={w:m,id:x.id}});
   $('#list').innerHTML=s.map(x=>{
-    const pc=!hasP(x)?'':x.schmerz===0?'p0':x.schmerz>=6?'hi':'';
+    const pc=hasG(x)?['p0','','hi'][x.gefuehl]:!hasP(x)?'':x.schmerz===0?'p0':x.schmerz>=6?'hi':'';
     const isPr=best[x.uebung]&&best[x.uebung].id===x.id&&items.filter(y=>y.uebung===x.uebung).length>1;
     return `<div class="item"><div><h3>${esc(fmt(x.datum))}</h3>
       <p class="nums">${esc(x.uebung)}${x.seite&&x.seite!=='beide'?' ('+esc(x.seite)+')':''} · ${esc(setsText(x))}</p>
-      <p><span class="tag ${pc}">${hasP(x)?'Schmerz '+esc(x.schmerz)+'/10':'Schmerz nicht erfasst'}</span>${x.danach!==undefined?`<span class="tag ${x.danach===0?'p0':x.danach===2?'hi':''}">Morgen danach: ${FEEL[x.danach]}</span>`:''}${isPr?'<span class="tag pr">Bestwert</span>':''}<span class="small">Volumen ${de(Math.round(volOf(x)))} kg${x.dauerMin?' · '+esc(x.dauerMin)+' min':''}</span></p>
+      <p><span class="tag ${pc}">${esc(kneeText(x))}</span>${x.danach!==undefined?`<span class="tag ${x.danach===0?'p0':x.danach===2?'hi':''}">Morgen danach: ${FEEL[x.danach]}</span>`:''}${isPr?'<span class="tag pr">Bestwert</span>':''}<span class="small">Volumen ${de(Math.round(volOf(x)))} kg${x.dauerMin?' · '+esc(x.dauerMin)+' min':''}</span></p>
       ${x.notiz?`<p class="small">${esc(x.notiz)}</p>`:''}</div>
       <div class="acts"><button type="button" data-ed="${esc(x.id)}">Ändern</button><button type="button" data-del="${esc(x.id)}">Löschen</button></div></div>`}).join('');
 }
@@ -1071,8 +1095,8 @@ function toast(m,action){
   $('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;toastFn=null},action?7000:2200)}
 
 function csvText(list){
-  const rows=[['Datum','Übung','Bein','Satz','Wiederholungen','Gewicht kg','Kniegefühl','Schmerz Einheit','Morgen danach','Notiz']];
-  [...list].sort(byDate).forEach(x=>{let k=0;setsOf(x).forEach((s,i)=>rows.push([x.datum,x.uebung,x.seite||'',s.wu?'Aufwärmen':++k,s.r,String(s.w).replace('.',','),s.f!==undefined?FEEL[s.f]:'',hasP(x)?x.schmerz:'',!i&&x.danach!==undefined?FEEL[x.danach]:'',i?'':(x.notiz||'')]))});
+  const rows=[['Datum','Übung','Bein','Satz','Wiederholungen','Gewicht kg','Kniegefühl Satz','Kniegefühl Einheit','Schmerz Einheit (alt, 0–10)','Morgen danach','Notiz']];
+  [...list].sort(byDate).forEach(x=>{let k=0;setsOf(x).forEach((s,i)=>rows.push([x.datum,x.uebung,x.seite||'',s.wu?'Aufwärmen':++k,s.r,String(s.w).replace('.',','),s.f!==undefined?FEEL[s.f]:'',!i&&hasG(x)?FEEL[x.gefuehl]:'',hasP(x)?x.schmerz:'',!i&&x.danach!==undefined?FEEL[x.danach]:'',i?'':(x.notiz||'')]))});
   return '﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
 }
 async function offerFile(filename,data,fallbackText,label){
@@ -1095,6 +1119,7 @@ function reportData(){
     const fs=l.flatMap(x=>workOf(x).filter(s=>s.f!==undefined).map(s=>s.f));
     return {ex,n:l.length,w0:maxW(l[0]),w1:maxW(l[l.length-1]),wmax:Math.max(...l.map(maxW)),p0:avg(a.map(x=>x.schmerz)),p1:avg(b.map(x=>x.schmerz)),pmax:(v=>v.length?Math.max(...v):'–')(l.filter(hasP).map(x=>x.schmerz)),
       feel:fs.length?FEEL.map((f,i)=>`${f} ${Math.round(fs.filter(v=>v===i).length/fs.length*100)} %`).join(', '):'',
+      ge:(v=>v.length?FEEL.map((f,i)=>`${f} ${v.filter(x=>x===i).length}×`).join(', '):'')(l.filter(hasG).map(x=>x.gefuehl)),
       dn:(v=>v.length?FEEL.map((f,i)=>`${f} ${v.filter(x=>x===i).length}×`).join(', '):'')(l.filter(x=>x.danach!==undefined).map(x=>x.danach))};
   });
   return {list,from:realFrom,to:today(),days:new Set(list.map(x=>x.datum)).size,weeks:wk.length,hit:wk.filter(w=>w.count>=prefs.goal).length,exs};
@@ -1103,19 +1128,19 @@ const r1=n=>n===null?'–':de(Math.round(n*10)/10);
 function reportText(){
   const d=reportData();
   let t=`Trainingsprotokoll Knietherapie\nZeitraum: ${fmt(d.from)} bis ${fmt(d.to)}\n\nTrainingstage: ${d.days} in ${d.weeks} Wochen\nWochen mit mindestens ${prefs.goal} Trainingstagen: ${d.hit} von ${d.weeks}\n`;
-  d.exs.forEach(e=>{t+=`\n${e.ex} (${e.n} Einheiten)\n  Gewicht: ${de(e.w0)} kg am Anfang, ${de(e.w1)} kg zuletzt, höchstens ${de(e.wmax)} kg\n  Schmerz (0–10): Ø ${r1(e.p0)} in den ersten Einheiten, Ø ${r1(e.p1)} in den letzten, höchster Wert ${e.pmax}\n`+(e.feel?`  Kniegefühl je Satz: ${e.feel}\n`:'')+(e.dn?`  Knie am Morgen danach: ${e.dn}\n`:'')});
-  t+='\nEinheiten:\n'+d.list.map(x=>`${x.datum}  ${x.uebung}${x.seite&&x.seite!=='beide'?' ('+x.seite+')':''}  ${setsText(x)}  Schmerz ${ps(x)}/10${x.danach!==undefined?'  Morgen danach: '+FEEL[x.danach]:''}${x.notiz?'  Notiz: '+x.notiz:''}`).join('\n');
+  d.exs.forEach(e=>{t+=`\n${e.ex} (${e.n} Einheiten)\n  Gewicht: ${de(e.w0)} kg am Anfang, ${de(e.w1)} kg zuletzt, höchstens ${de(e.wmax)} kg\n  Schmerz (0–10): Ø ${r1(e.p0)} in den ersten Einheiten, Ø ${r1(e.p1)} in den letzten, höchster Wert ${e.pmax}\n`+(e.feel?`  Kniegefühl je Satz: ${e.feel}\n`:'')+(e.ge?`  Kniegefühl je Training: ${e.ge}\n`:'')+(e.dn?`  Knie am Morgen danach: ${e.dn}\n`:'')});
+  t+='\nEinheiten:\n'+d.list.map(x=>`${x.datum}  ${x.uebung}${x.seite&&x.seite!=='beide'?' ('+x.seite+')':''}  ${setsText(x)}  ${kneeText(x)}${x.danach!==undefined?'  Morgen danach: '+FEEL[x.danach]:''}${x.notiz?'  Notiz: '+x.notiz:''}`).join('\n');
   return t+'\n\nSelbst erfasste Werte, ohne medizinische Bewertung.';
 }
 function reportHtml(){
   const d=reportData();
-  const ex=d.exs.map(e=>`<h3>${esc(e.ex)} <small>(${e.n} Einheiten)</small></h3><table><tr><th>Gewicht am Anfang</th><th>Gewicht zuletzt</th><th>Höchstes Gewicht</th><th>Ø Schmerz erste 3</th><th>Ø Schmerz letzte 3</th><th>Höchster Schmerz</th></tr><tr><td>${de(e.w0)} kg</td><td>${de(e.w1)} kg</td><td>${de(e.wmax)} kg</td><td>${r1(e.p0)}</td><td>${r1(e.p1)}</td><td>${e.pmax}</td></tr></table>${e.feel?`<p>Kniegefühl je Satz: ${esc(e.feel)}</p>`:''}${e.dn?`<p>Knie am Morgen danach: ${esc(e.dn)}</p>`:''}`).join('');
-  const rows=d.list.map(x=>`<tr><td>${esc(fmt(x.datum))}</td><td>${esc(x.uebung)}${x.seite&&x.seite!=='beide'?' ('+esc(x.seite)+')':''}</td><td>${esc(setsText(x))}${setsOf(x).some(s=>s.f!==undefined)?'<br><small>'+setsOf(x).map(s=>s.f!==undefined?FEEL[s.f]:'–').join(', ')+'</small>':''}</td><td>${esc(ps(x))}${x.danach!==undefined?'<br><small>danach: '+FEEL[x.danach]+'</small>':''}</td><td>${esc(x.notiz||'')}</td></tr>`).join('');
+  const ex=d.exs.map(e=>`<h3>${esc(e.ex)} <small>(${e.n} Einheiten)</small></h3><table><tr><th>Gewicht am Anfang</th><th>Gewicht zuletzt</th><th>Höchstes Gewicht</th><th>Ø Schmerz erste 3</th><th>Ø Schmerz letzte 3</th><th>Höchster Schmerz</th></tr><tr><td>${de(e.w0)} kg</td><td>${de(e.w1)} kg</td><td>${de(e.wmax)} kg</td><td>${r1(e.p0)}</td><td>${r1(e.p1)}</td><td>${e.pmax}</td></tr></table>${e.feel?`<p>Kniegefühl je Satz: ${esc(e.feel)}</p>`:''}${e.ge?`<p>Kniegefühl je Training: ${esc(e.ge)}</p>`:''}${e.dn?`<p>Knie am Morgen danach: ${esc(e.dn)}</p>`:''}`).join('');
+  const rows=d.list.map(x=>`<tr><td>${esc(fmt(x.datum))}</td><td>${esc(x.uebung)}${x.seite&&x.seite!=='beide'?' ('+esc(x.seite)+')':''}</td><td>${esc(setsText(x))}${setsOf(x).some(s=>s.f!==undefined)?'<br><small>'+setsOf(x).map(s=>s.f!==undefined?FEEL[s.f]:'–').join(', ')+'</small>':''}</td><td>${esc(hasG(x)?FEEL[x.gefuehl]:hasP(x)?x.schmerz+'/10':'–')}${x.danach!==undefined?'<br><small>danach: '+FEEL[x.danach]+'</small>':''}</td><td>${esc(x.notiz||'')}</td></tr>`).join('');
   return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trainingsprotokoll Knietherapie</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#000;background:#fff;max-width:900px;margin:24px auto;padding:0 16px}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:24px 0 8px;border-bottom:2px solid #00a86b}h3{font-size:16px;margin:16px 0 6px}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef8f3}.k{display:flex;gap:24px;flex-wrap:wrap}.k b{font-size:24px;display:block}small{color:#555}@media print{body{margin:0}}</style></head><body>
 <h1>Trainingsprotokoll Knietherapie</h1><p>Zeitraum: ${esc(fmt(d.from))} bis ${esc(fmt(d.to))} · erstellt am ${esc(fmt(today()))}</p>
 <h2>Regelmäßigkeit</h2><div class="k"><div><b>${d.days}</b>Trainingstage</div><div><b>${d.hit} von ${d.weeks}</b>Wochen mit mindestens ${esc(prefs.goal)} Trainingstagen</div></div>
 <h2>Verlauf je Übung</h2>${ex||'<p>Keine Einheiten im Zeitraum.</p>'}
-<h2>Alle Einheiten</h2><table><tr><th>Datum</th><th>Übung</th><th>Sätze</th><th>Schmerz (0–10)</th><th>Notiz</th></tr>${rows}</table>
+<h2>Alle Einheiten</h2><table><tr><th>Datum</th><th>Übung</th><th>Sätze</th><th>Knie</th><th>Notiz</th></tr>${rows}</table>
 <p><small>Selbst erfasste Werte, ohne medizinische Bewertung.</small></p></body></html>`;
 }
 $('#repdl').addEventListener('click',()=>{if(!items.length){toast('Noch keine Einheiten für einen Bericht.');return}offerFile('knie-bericht-'+today()+'.html',reportHtml(),reportText(),'Bericht')});
