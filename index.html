@@ -41,7 +41,8 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 #today{font-size:13px;font-weight:600;color:var(--mute);display:block}
 #vtitle{font-size:clamp(28px,7vw,38px);font-weight:900;font-stretch:90%}
 .hr{display:flex;align-items:center;gap:8px}
-#sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute);background:var(--card);padding:6px 10px;border-radius:99px;box-shadow:var(--sh)}
+.meta{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+#sync{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
 #sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sd,#b0b8b3)}
 .iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}
 
@@ -235,7 +236,7 @@ svg text{font:12px "Archivo",system-ui,sans-serif;fill:var(--mute)}
 svg .lab{fill:var(--ink);font-weight:800}
 .prs{display:grid;gap:8px;margin-top:10px}
 .prs div{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:10px 12px}
-.prs b{font-size:22px;font-weight:900}
+.prs b{font-size:22px;font-weight:900;white-space:nowrap}
 .rep{background:var(--pink);color:var(--pinkd);display:grid;gap:12px}
 .rep .btn{background:var(--pinkd);color:#fff}.rep .btn.alt{background:rgba(58,14,27,.08);color:var(--pinkd);box-shadow:none}
 .rep select{width:auto;background:#fff;color:var(--pinkd);border-color:transparent}
@@ -267,13 +268,71 @@ dialog .sect{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
 .empty{padding:28px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:20px}
 @media(max-width:919px){.grid.two>.side{order:2}.kpis{display:none}.ring{width:68px;height:68px}.ring b{font-size:19px}.week h2{font-size:17px}}
 @media(max-width:600px){.live{padding:14px;gap:12px;border-radius:24px}.box{padding:16px}.rest .actions button{padding:0 10px}}
+
+/* phone layout: the app is used one-handed between sets */
+@media(max-width:600px){
+  html{scroll-padding-top:96px}
+  header .wrap{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:8px}
+  #vtitle{font-size:30px}
+  .wrap{padding:0 12px}
+  .grid{gap:12px}
+  /* morning check: three equal answers, "Später" as a quiet link underneath */
+  .morning .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .morning .chips button{padding:0 6px}
+  .morning .chips .later{grid-column:1 / -1;justify-self:end;min-height:36px}
+  /* live card */
+  .live .ex{font-size:22px}
+  .live .ref{font-size:13px;line-height:1.4}
+  .rest .actions button{padding:0 10px;font-size:14px}
+  /* analysis: selector under the headline, figures always two columns */
+  .fhd{flex-direction:column;align-items:stretch!important;gap:12px}
+  .finding{padding:18px 16px;border-radius:24px}
+  .finding select{width:100%}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fig{padding:10px 12px}.fig b{font-size:26px}
+  .repact{flex-direction:column;align-items:stretch}
+  .repact select,.repact .btn{width:100%}
+  /* list: date and actions share the top row, sets get the full width */
+  .listhd{flex-wrap:nowrap}
+  .listhd .btn{min-height:40px!important;padding:0 14px;font-size:14px;white-space:nowrap}
+  .item{grid-template-columns:minmax(0,1fr);padding:14px;gap:0;position:relative}
+  .item h3{font-size:16px;padding-right:150px;min-height:40px;display:flex;align-items:center}
+  .item .acts{position:absolute;top:14px;right:14px;flex-wrap:nowrap}
+  .item .acts button{min-height:40px;padding:0 10px}
+  .item .exn{font-size:13px;font-weight:700;color:var(--mute);margin:0}
+  .item .nums{font-size:15px;line-height:1.4;margin:2px 0 8px}
+  .item p:last-child{margin-bottom:0}
+  .bkwarn .btn{width:100%}
+  /* manual entry */
+  .row.rmeta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .row.rmeta>div:nth-child(2){grid-column:1 / -1;order:3}
+  .row.r3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .row.r3 label{font-size:13px}
+  /* settings and exercise picker open as a bottom sheet */
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:92dvh;overflow:auto;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+  dialog[open]{animation:sheet .25s cubic-bezier(.2,.8,.2,1)}
+  /* training: the live card comes first, the morning check and the week follow */
+  #v-training{display:flex;flex-direction:column;gap:12px}
+  #v-training>.grid.two{display:contents}
+  #live{order:0}#morning{order:1;margin:0}#v-training .side{order:2}
+  dialog .sect:has(#bkexp) .actions>*{flex:1 1 100%!important;font-size:16px}
+  .note{background:none;box-shadow:none;padding:4px 4px 0;font-size:12px;line-height:1.5}
+}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+@media(max-width:370px){
+  #vtitle{font-size:26px}
+  .dial .pm button{min-height:54px}
+  .item h3{font-size:15px}
+  .item .acts button{padding:0 8px;font-size:13px}
+  .wdays{gap:4px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div><span id="today"></span><h1 id="vtitle">Training</h1></div>
-  <div class="hr"><span id="sync">Lade …</span>
+  <div><div class="meta"><span id="today"></span><span id="sync">Lade …</span></div><h1 id="vtitle">Training</h1></div>
+  <div class="hr">
   <button type="button" id="setbtn" class="iconbtn" aria-label="Einstellungen" title="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
 </div></header>
 <nav aria-label="Bereiche">
@@ -375,7 +434,7 @@ dialog .sect{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
 <!-- AUSWERTUNG -->
 <section id="v-auswertung" hidden>
   <div class="finding">
-    <div class="actions" style="justify-content:space-between;align-items:flex-start">
+    <div class="actions fhd" style="justify-content:space-between;align-items:flex-start">
       <h2 id="fhead">Noch keine Auswertung</h2>
       <select id="filt" aria-label="Übung für die Auswertung"></select>
     </div>
@@ -413,7 +472,7 @@ dialog .sect{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
   <div class="box rep" style="margin-top:14px">
     <h2>Bericht für den Arzttermin</h2>
     <p style="margin:0">Zeitraum, Regelmäßigkeit, Gewichts- und Schmerzverlauf und alle Einheiten mit Notizen. Die Datei lässt sich im Browser öffnen und drucken.</p>
-    <div class="actions">
+    <div class="actions repact">
       <select id="repper" aria-label="Zeitraum"><option value="28">Letzte 4 Wochen</option><option value="56">Letzte 8 Wochen</option><option value="91" selected>Letzte 3 Monate</option><option value="0">Gesamter Zeitraum</option></select>
       <button type="button" class="btn" id="repdl">Bericht herunterladen</button>
       <button type="button" class="btn alt" id="repcp">Als Text kopieren</button>
@@ -424,19 +483,19 @@ dialog .sect{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
 <!-- EINHEITEN -->
 <section id="v-einheiten" hidden>
   <div class="box bkwarn" id="bkwarn" hidden><div><b id="bkwarntxt">Noch kein Backup angelegt</b><p class="small" style="margin:2px 0 0">Deine Einträge liegen nur auf diesem Gerät. Ein Backup schützt vor Verlust, z. B. bei einem neuen Handy.</p></div><button type="button" class="btn em" id="bkwarnbtn" style="min-height:48px">Jetzt sichern</button></div>
-  <div class="actions" style="justify-content:space-between;margin-bottom:12px">
+  <div class="actions listhd" style="justify-content:space-between;margin-bottom:12px">
     <p class="small" id="listcount" style="margin:0"></p>
-    <button class="btn alt" type="button" id="csv" style="min-height:44px">Als CSV herunterladen</button>
+    <button class="btn alt" type="button" id="csv" style="min-height:44px">CSV herunterladen</button>
   </div>
   <details class="box" id="manual" style="margin-bottom:14px">
     <summary id="mtitle">Einheit nachtragen</summary>
     <form id="mf" novalidate style="margin-top:12px">
-      <div class="row">
+      <div class="row rmeta">
         <div><label for="m-datum">Datum</label><input type="date" id="m-datum"></div>
         <div><label for="m-ex">Übung</label><input type="text" id="m-ex" list="uebungen"></div>
         <div><label for="m-seite">Bein</label><select id="m-seite"><option value="beide">Beide</option><option value="links">Links</option><option value="rechts">Rechts</option></select></div>
       </div>
-      <div class="row">
+      <div class="row r3">
         <div><label for="m-s">Sätze</label><input type="number" id="m-s" inputmode="numeric" min="1" value="3"></div>
         <div><label for="m-r">Wdh. je Satz</label><input type="number" id="m-r" inputmode="numeric" min="1" value="12"></div>
         <div><label for="m-w">Gewicht (kg)</label><input type="number" id="m-w" inputmode="decimal" min="0" step="0.5" value="10"></div>
@@ -1018,7 +1077,7 @@ function renderAnalysis(){
   const ds=Object.keys(byDay).sort();
   line($('#chW'),ds.map(d=>({x:parse(d),y:byDay[d].w})),{color:'var(--em)',unit:' kg'});
   feelChart($('#chF'),ds.map(d=>{const fs=its.filter(x=>x.datum===d).flatMap(x=>workOf(x).map(s=>s.f).filter(f=>f!==undefined));const gs=fs.length?[]:its.filter(x=>x.datum===d&&hasG(x)).map(x=>x.gefuehl);return {x:parse(d),c:[0,1,2].map(i=>fs.filter(f=>f===i).length+gs.filter(f=>f===i).length),dn:its.find(x=>x.datum===d&&x.danach!==undefined)?.danach}}));
-  const anyP=ds.some(d=>byDay[d].p!==null);$('#chP').hidden=!anyP;$('#chPl').hidden=!anyP;
+  const anyP=ds.some(d=>byDay[d].p!==null);$('#chP').toggleAttribute('hidden',!anyP);$('#chPl').hidden=!anyP;
   line($('#chP'),ds.filter(d=>byDay[d].p!==null).map(d=>({x:parse(d),y:byDay[d].p})),{color:'#e0245e',unit:'',max:10});
   const wv=weekCounts(12,its);
   const wv0=wv.findIndex(x=>x.vol>0);
@@ -1076,7 +1135,8 @@ function renderList(){
     const pc=hasG(x)?['p0','','hi'][x.gefuehl]:!hasP(x)?'':x.schmerz===0?'p0':x.schmerz>=6?'hi':'';
     const isPr=best[x.uebung]&&best[x.uebung].id===x.id&&items.filter(y=>y.uebung===x.uebung).length>1;
     return `<div class="item"><div><h3>${esc(fmt(x.datum))}</h3>
-      <p class="nums">${esc(x.uebung)}${x.seite&&x.seite!=='beide'?' ('+esc(x.seite)+')':''} · ${esc(setsText(x))}</p>
+      <p class="exn">${esc(x.uebung)}${x.seite&&x.seite!=='beide'?' ('+esc(x.seite)+')':''}</p>
+      <p class="nums">${esc(setsText(x))}</p>
       <p><span class="tag ${pc}">${esc(kneeText(x))}</span>${x.danach!==undefined?`<span class="tag ${x.danach===0?'p0':x.danach===2?'hi':''}">Morgen danach: ${FEEL[x.danach]}</span>`:''}${isPr?'<span class="tag pr">Bestwert</span>':''}<span class="small">Volumen ${de(Math.round(volOf(x)))} kg${x.dauerMin?' · '+esc(x.dauerMin)+' min':''}</span></p>
       ${x.notiz?`<p class="small">${esc(x.notiz)}</p>`:''}</div>
       <div class="acts"><button type="button" data-ed="${esc(x.id)}">Ändern</button><button type="button" data-del="${esc(x.id)}">Löschen</button></div></div>`}).join('');
