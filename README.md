@@ -57,4 +57,4 @@ Willst du dieselben Daten auf Handy und Rechner, braucht die App ein kleines Bac
 ---
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Zeile `const CACHE = 'knie-v1'` hochzählen (z. B. auf `knie-v2`). Dann lädt das Handy beim nächsten Öffnen die neue Version.
+Nach einer Änderung an `index.html` in `sw.js` die Zeile `const CACHE = 'knie-v3'` hochzählen (z. B. auf `knie-v4`). Dann lädt das Handy beim nächsten Öffnen die neue Version.
