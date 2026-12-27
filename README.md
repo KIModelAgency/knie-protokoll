@@ -1,6 +1,10 @@
 # Knie-Protokoll
 
-Trainings-Tracker für die Knietherapie (Beinstrecker). Die App wird während der Übung Satz für Satz bedient: Aufwärmsatz, Gewicht direkt eintippen oder ±2,5 kg, Pausentimer, Kniegefühl pro Satz, Schmerzwert pro Einheit. Dazu gibt es eine Auswertung mit Bestwerten und Verlauf, einen Bericht für den Arzttermin und eine Kalender-Erinnerung.
+Trainings-Tracker für die Knietherapie (Beinstrecker) mit drei Bereichen:
+
+- **Training:** Satz für Satz bedienen, Gewicht eintippen oder ±2,5 kg. Die Pause wird nur gezählt. Es gibt keine feste Satzzahl: „Training beenden“ geht nach jedem Satz, danach folgt die Frage nach dem Knie.
+- **Auswertung:** Übersicht mit den letzten 4 Wochen, Erholung und Verlaufskurven. Dahinter liegt die Unterseite „Alle Trainings“ mit Einzelsätzen, Nachtragen, Ändern, CSV und Bericht für den Arzttermin.
+- **Mobility:** Faszientraining abhaken, Hinweis am Tag nach dem Training und Kalendertermin.
 
 Die ganze App steckt in **einer Datei** (`index.html`). Es gibt keinen Build-Schritt und keinen Server-Code.
 
@@ -57,4 +61,9 @@ Willst du dieselben Daten auf Handy und Rechner, braucht die App ein kleines Bac
 ---
 
 ## Updates
-Nach einer Änderung an `index.html` in `sw.js` die Zeile `const CACHE = 'knie-v6'` hochzählen (z. B. auf `knie-v7`). Dann lädt das Handy beim nächsten Öffnen die neue Version.
+Nach einer Änderung an `index.html` in `sw.js` die Zeile `const CACHE = 'knie-v9'` hochzählen (z. B. auf `knie-v10`). Dann lädt das Handy beim nächsten Öffnen die neue Version.
+
+Updates dürfen keine Daten löschen:
+- Die Speicher-Schlüssel `knie-protokoll-v1` (Trainings), `knie-protokoll-draft` (laufendes Training) und `knie-mobility-v1` (Mobility) nicht umbenennen, neue Felder nur ergänzen.
+- Die Adresse der App nicht ändern, denn der Browser speichert die Daten je Adresse.
+- Version 9 legt beim ersten Start eine unveränderte Kopie der Trainings unter `knie-protokoll-sicherung-v8` ab.
